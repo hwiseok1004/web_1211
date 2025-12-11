@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hwiseok | Interactive Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    
+    <style>
+        /* =========================================
+           CSS : 디자인 및 애니메이션 고도화
+           ========================================= */
+        
+        :root {
+            --primary: #2dba4e; /* GitHub Green */
+            --primary-bright: #4cd964; /* 더 밝은 그린 (포인트용) */
+            --accent-blue: #5adaff; /* 포인트 블루 */
+            --dark: #0d1117; /* 더 깊은 다크 배경 */
+            --dark-secondary: #161b22;
+            --light: #f0f6fc;
+            --gray: #8b949e;
+            --white: #ffffff;
+            --neon-shadow: 0 0 15px rgba(45, 186, 78, 0.5), 0 0 30px rgba(45, 186, 78, 0.3);
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-bright); }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', 'Pretendard', sans-serif;
+            line-height: 1.6;
+            color: var(--light); /* 기본 텍스트 색상을 밝게 변경 */
+            background-color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* 유틸리티 */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 7rem 1.5rem;
+        }
+
+        /* 그라데이션 텍스트 효과 */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary-bright), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* --- 내비게이션 바 --- */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 2rem;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+
+        .navbar.scrolled {
+            background: rgba(13, 17, 23, 0.85); /* 다크 투명 배경 */
+            backdrop-filter: blur(15px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem; font-weight: 800; color: var(--white); letter-spacing: -1px;
+        }
+        .logo span { color: var(--primary); }
+        
+        .nav-links { display: flex; gap: 2.5rem; }
+        .nav-links a {
+            font-weight: 600; font-size: 0.95rem; color: rgba(255,255,255,0.7);
+            transition: all 0.3s; position: relative;
+        }
+        .nav-links a::after { /* 링크 밑줄 애니메이션 */
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+            background: var(--primary); transition: width 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger { display: none; font-size: 1.5rem; color: var(--white); cursor: pointer; }
+
+        /* --- 히어로 섹션 (업그레이드됨) --- */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; position: relative; overflow: hidden;
+            /* 더 깊이감 있는 그라데이션 배경 */
+            background: radial-gradient(circle at center, #1b222b 0%, #0d1117 100%);
+        }
+
+        /* 배경 떠다니는 오브젝트 애니메이션 */
+        .hero-shapes span {
+            position: absolute; display: block;
+            width: 20px; height: 20px; background: rgba(45, 186, 78, 0.2);
+            border-radius: 50%; animation: moveShape 25s linear infinite;
+            bottom: -150px; z-index: 0;
+        }
+        .hero-shapes span:nth-child(1){ left: 10%; width: 80px; height: 80px; animation-delay: 0s; animation-duration: 15s; background: rgba(90, 218, 255, 0.1); }
+        .hero-shapes span:nth-child(2){ left: 30%; width: 40px; height: 40px; animation-delay: 2s; animation-duration: 12s; }
+        .hero-shapes span:nth-child(3){ left: 70%; width: 100px; height: 100px; animation-delay: 4s; animation-duration: 20s; background: rgba(90, 218, 255, 0.15); }
+        .hero-shapes span:nth-child(4){ left: 90%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+
+        @keyframes moveShape {
+            0%{ transform: translateY(0) rotate(0deg); opacity: 0; }
+            20%{ opacity: 1; }
+            100%{ transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+
+        .hero-content { z-index: 2; position: relative; }
+        .hero-subtitle { font-size: 1.3rem; font-weight: 600; color: var(--primary); margin-bottom: 1rem; letter-spacing: 2px; text-transform: uppercase; }
+        .hero-content h1 {
+            font-size: 4.5rem; margin-bottom: 1.5rem; font-weight: 800; line-height: 1.1;
+        }
+        .typing-text { color: var(--white); }
+        .cursor { animation: blink 1s infinite; color: var(--primary); }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .hero-desc {
+            font-size: 1.2rem; color: var(--gray); max-width: 600px; margin: 0 auto 2.5rem;
+        }
+
+        /* 네온 버튼 효과 */
+        .btn-neon {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 1rem 2.5rem; border-radius: 50px; font-weight: 700; font-size: 1.1rem;
+            background: transparent; color: var(--primary);
+            border: 2px solid var(--primary);
+            transition: all 0.3s ease-in-out; position: relative; overflow: hidden;
+            z-index: 1;
+        }
+        .btn-neon::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 0%; height: 100%;
+            background: var(--primary); z-index: -1; transition: all 0.3s ease-in-out;
+        }
+        .btn-neon:hover {
+            color: var(--dark); box-shadow: var(--neon-shadow);
+        }
+        .btn-neon:hover::before { width: 100%; }
+
+
+        /* --- 공통 섹션 스타일 --- */
+        section { background: var(--dark); }
+        .section-header { text-align: center; margin-bottom: 5rem; }
+        .section-header h2 {
+            font-size: 2.8rem; font-weight: 700; position: relative; display: inline-block; color: var(--white);
+        }
+        .section-header h2::before { /* 제목 위 작은 포인트 */
+            content: '//'; position: absolute; top: -20px; left: 0; 
+            font-size: 1.2rem; color: var(--primary); font-family: 'Courier New', monospace;
+        }
+
+        /* Scroll Reveal */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- About 섹션 --- */
+        .about-wrapper { display: flex; align-items: center; justify-content: center; gap: 5rem; }
+        .profile-card-wrap {
+            position: relative; z-index: 1;
+        }
+        /* 프로필 이미지 뒤에 빛나는 효과 */
+        .profile-card-wrap::before {
+            content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; height: 100%; border-radius: 20px;
+            background: linear-gradient(45deg, var(--primary), var(--accent-blue));
+            filter: blur(30px); opacity: 0.3; z-index: -1;
+        }
+        .profile-card img {
+            width: 300px; border-radius: 20px; border: 3px solid rgba(255,255,255,0.1);
+            transform: rotate(-3deg); transition: all 0.4s;
+        }
+        .profile-card:hover img { transform: rotate(0) scale(1.03); border-color: var(--primary); }
+
+        .about-text h3 { font-size: 2rem; margin-bottom: 1.5rem; color: var(--white); }
+        .about-text p { margin-bottom: 1.5rem; color: var(--gray); font-size: 1.1rem; }
+        .stat-box { display: flex; gap: 3rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .stat b { display: block; font-size: 2rem; color: var(--primary-bright); line-height: 1; margin-bottom: 0.5rem; }
+        .stat span { font-size: 0.9rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- Skills 섹션 (업그레이드) --- */
+        .bg-darker { background-color: var(--dark-secondary); }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 2rem; }
+        .skill-item {
+            background: rgba(255,255,255,0.03); padding: 2.5rem 1.5rem; border-radius: 15px;
+            text-align: center; transition: all 0.4s ease; border: 1px solid rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+        }
+        /* 스킬 카드 호버 시 컬러풀한 그림자 효과 */
+        .skill-item:hover { transform: translateY(-10px); background: rgba(255,255,255,0.07); }
+        .skill-item.html:hover { box-shadow: 0 10px 30px -10px rgba(227, 76, 38, 0.5); border-color: #e34c26; }
+        .skill-item.css:hover { box-shadow: 0 10px 30px -10px rgba(38, 77, 228, 0.5); border-color: #264de4; }
+        .skill-item.js:hover { box-shadow: 0 10px 30px -10px rgba(247, 223, 30, 0.5); border-color: #f7df1e; }
+        .skill-item.react:hover { box-shadow: 0 10px 30px -10px rgba(97, 218, 251, 0.5); border-color: #61dafb; }
+        .skill-item.python:hover { box-shadow: 0 10px 30px -10px rgba(55, 118, 171, 0.5); border-color: #3776ab; }
+        .skill-item.git:hover { box-shadow: 0 10px 30px -10px rgba(255, 255, 255, 0.3); border-color: #fff; }
+
+        .skill-item i { font-size: 3.5rem; margin-bottom: 1.5rem; transition: 0.3s; }
+        .skill-item h4 { font-size: 1.1rem; color: var(--white); font-weight: 600; }
+
+        /* --- Footer --- */
+        footer { background: #0a0e12; text-align: center; padding: 5rem 1rem; border-top: 1px solid rgba(255,255,255,0.05); }
+        .social-links a {
+            display: inline-flex; justify-content: center; align-items: center; width: 55px; height: 55px;
+            border-radius: 50%; background: rgba(255,255,255,0.05); color: var(--white);
+            margin: 0 12px; font-size: 1.3rem; transition: all 0.3s; border: 1px solid transparent;
+        }
+        .social-links a:hover { background: transparent; color: var(--primary); border-color: var(--primary); box-shadow: var(--neon-shadow); transform: scale(1.1); }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .navbar { padding: 1rem 1.5rem; }
+            .hamburger { display: block; z-index: 1001; }
+            .nav-links {
+                position: fixed; top: 0; right: 0; height: 100vh; width: 75%;
+                background: rgba(13, 17, 23, 0.98); flex-direction: column;
+                justify-content: center; align-items: center; transform: translateX(100%);
+                transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .nav-links.active { transform: translateX(0); box-shadow: -10px 0 30px rgba(0,0,0,0.5); }
+            .hero-subtitle { font-size: 1rem; }
+            .hero-content h1 { font-size: 3rem; }
+            .hero-desc { font-size: 1rem; }
+            .about-wrapper { flex-direction: column; gap: 3rem; text-align: center; }
+            .stat-box { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Hwiseok<span>.dev</span></div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <div class="hamburger">
+            <i class="fas fa-bars"></i>
+        </div>
+    </nav>
+
+    <header id="home" class="hero">
+        <div class="hero-shapes">
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="hero-content">
+            <p class="hero-subtitle">Welcome to my portfolio</p>
+            <h1>Hi, I'm <span class="text-gradient typing-text"></span><span class="cursor">|</span></h1>
+            <p class="hero-desc">
+                성장을 즐기는 주니어 개발자, 엄휘석입니다.<br>
+                더 나은 사용자 경험을 위해 끊임없이 고민하고 학습합니다.
+            </p>
+            <a href="https://github.com/hwiseok1004" target="_blank" class="btn-neon">
+                <i class="fab fa-github"></i> Visit GitHub
+            </a>
+        </div>
+    </header>
+
+    <section id="about" class="container">
+        <div class="section-header reveal">
+            <h2>About Me</h2>
+        </div>
+        <div class="about-wrapper reveal">
+            <div class="profile-card-wrap">
+                <div class="profile-card">
+                    <img src="https://avatars.githubusercontent.com/u/108624231?v=4" alt="Hwiseok Profile">
+                </div>
+            </div>
+            <div class="about-text">
+                <h3>"코드 한 줄에 <span class="text-gradient">가치</span>를 담습니다"</h3>
+                <p>
+                    안녕하세요! <b>엄휘석</b>입니다. 
+                    새로운 기술을 스펀지처럼 흡수하는 것을 좋아하며, 단순히 돌아가는 코드가 아닌 효율적이고 유지보수 가능한 코드를 작성하기 위해 노력합니다.
+                </p>
+                <p>
+                    GitHub를 통해 저의 성장 과정을 꾸준히 기록하고 있으며, 
+                    팀원들과의 적극적인 소통을 통해 시너지를 내는 협업을 지향합니다.
+                </p>
+                
+                <div class="stat-box">
+                    <div class="stat">
+                        <b id="repo-count">10+</b>
+                        <span>Repositories</span>
+                    </div>
+                    <div class="stat">
+                        <b>Active</b>
+                        <span>Committer</span>
+                    </div>
+                    <div class="stat">
+                        <b>Seoul</b>
+                        <span>Based</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="bg-darker">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Tech Stack</h2>
+            </div>
+            <div class="skills-grid reveal">
+                <div class="skill-item html">
+                    <i class="fab fa-html5" style="color: #e34c26;"></i>
+                    <h4>HTML5</h4>
+                </div>
+                <div class="skill-item css">
+                    <i class="fab fa-css3-alt" style="color: #264de4;"></i>
+                    <h4>CSS3</h4>
+                </div>
+                <div class="skill-item js">
+                    <i class="fab fa-js" style="color: #f7df1e;"></i>
+                    <h4>JavaScript</h4>
+                </div>
+                <div class="skill-item react">
+                    <i class="fab fa-react" style="color: #61dafb;"></i>
+                    <h4>React</h4>
+                </div>
+                <div class="skill-item python">
+                    <i class="fab fa-python" style="color: #3776ab;"></i>
+                    <h4>Python</h4>
+                </div>
+                <div class="skill-item git">
+                    <i class="fab fa-github" style="color: #ffffff;"></i>
+                    <h4>Git & GitHub</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="section-header reveal" style="margin-bottom: 3rem;">
+            <h2>Let's Connect</h2>
+        </div>
+        <div class="social-links reveal">
+            <a href="https://github.com/hwiseok1004" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="mailto:your.email@example.com"><i class="fas fa-envelope"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <p style="margin-top: 3rem; color: var(--gray);">&copy; 2025 Hwiseok. Built with passion and code.</p>
+    </footer>
+
+    <script>
+        // 1. Navbar Scroll Effect
+        const navbar = document.querySelector('.navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // 2. Mobile Menu Toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        const navLinksItems = document.querySelectorAll('.nav-links a');
+
+        hamburger.addEventListener('click', toggleMenu);
+        navLinksItems.forEach(link => link.addEventListener('click', closeMenu));
+
+        function toggleMenu() {
+            navLinks.classList.toggle('active');
+            hamburger.querySelector('i').classList.toggle('fa-bars');
+            hamburger.querySelector('i').classList.toggle('fa-times');
+        }
+        function closeMenu() {
+            navLinks.classList.remove('active');
+            hamburger.querySelector('i').classList.add('fa-bars');
+            hamburger.querySelector('i').classList.remove('fa-times');
+        }
+
+        // 3. Typing Effect (더 부드럽게 수정)
+        const textElement = document.querySelector('.typing-text');
+        const words = ["Hwiseok.", "a Developer.", "a Learner."];
+        let wordIndex = 0, charIndex = 0, isDeleting = false;
+
+        function type() {
+            const currentWord = words[wordIndex];
+            textElement.textContent = currentWord.substring(0, charIndex);
+            
+            if (!isDeleting && charIndex < currentWord.length) {
+                charIndex++;
+                setTimeout(type, 150);
+            } else if (isDeleting && charIndex > 0) {
+                charIndex--;
+                setTimeout(type, 100);
+            } else {
+                isDeleting = !isDeleting;
+                if (!isDeleting) wordIndex = (wordIndex + 1) % words.length;
+                setTimeout(type, isDeleting ? 2000 : 500);
+            }
+        }
+        type();
+
+        // 4. Scroll Reveal (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // observer.unobserve(entry.target); // 한번만 실행하려면 주석 해제
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
